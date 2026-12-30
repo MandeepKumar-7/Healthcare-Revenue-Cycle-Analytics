@@ -1,0 +1,95 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Device revenue cycle | Mandeep Kumar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;color:#163346;background:#f3f6f8;font-variant-numeric:tabular-nums}
+header{background:#102f40;color:white}main,.top{max-width:1140px;margin:auto;padding:24px 32px}.top{padding-bottom:0}
+h1{font-size:clamp(25px,4vw,33px);letter-spacing:-1px;margin:10px 0 18px;line-height:1.2}h2{font-size:18px;margin:0 0 4px;letter-spacing:-.35px}
+p{margin:4px 0 14px}small,.muted,footer{color:#506777;font-size:13px}.over{letter-spacing:1.65px;font-size:11px;font-weight:700;color:#8adfd4}
+.row,.filters,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tabs{justify-content:flex-start;gap:26px}
+button,select{font:inherit;color:inherit;cursor:pointer}button,select{border:1px solid #c7d4da;border-radius:6px;background:white;padding:7px 12px;font-size:14px}
+button:hover,select:hover{background:#e3f4f1}.tabs button{border:0;border-bottom:3px solid transparent;color:#b8d0dc;border-radius:0;background:none;padding:9px 0 12px;font-weight:600}
+.tabs button[aria-pressed=true]{color:white;border-color:#67dcc8}.badge{color:#cff3ea;font-size:12px;border:1px solid #43616d;border-radius:30px;padding:5px 12px}
+label{font-size:13px;font-weight:600}select{margin-left:5px}.cards,.grid{display:grid;gap:16px;margin:18px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid{grid-template-columns:1fr 1fr}.panel,.card{padding:21px;background:white;border:1px solid #dce4e9;border-radius:12px;min-width:0}
+.card{padding:18px 19px}.card b{display:block;font-size:clamp(22px,2.1vw,30px);letter-spacing:-1px;margin:4px 0}.card:first-child{background:#0a645f;color:white;border-color:#0a645f}
+.card:first-child small{color:#daf6f1}.bar{display:grid;grid-template-columns:85px 1fr 90px;align-items:center;gap:12px;font-size:14px;margin:15px 0}
+.track{height:12px;background:#f0f4f6;border-radius:3px;overflow:hidden}.fill{background:#128579;height:100%;border-radius:3px}.bar strong{text-align:right;font-weight:600}
+.note{background:#e0f2ee;color:#11534f;padding:14px 18px;border-radius:8px;font-size:14px;margin-bottom:18px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap;font-size:14px}th,td{padding:10px 12px;border-bottom:1px solid #e8edf0}
+th{font-weight:600;background:#f2f6f8;font-size:13px;color:#435f71}td.num,th.num{text-align:right}tr.selected{background:#e3f5ef}
+footer{padding:22px 0}input{vertical-align:middle;accent-color:#11796d;max-width:100%}button:disabled{opacity:.5;cursor:default}
+@media(max-width:850px){.cards{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}main,.top{padding:18px 14px}.top{padding-bottom:0}.card,.panel{padding:14px}.bar{grid-template-columns:72px 1fr 80px;gap:6px}.cards,.grid{gap:8px}.tabs{gap:16px}.tabs button{font-size:13px}.row{gap:8px}.filters{gap:7px}.card b{font-size:21px}}
+</style>
+<header><div class="top"><div class="row"><span class="over">HEALTHCARE ANALYTICS &nbsp; / &nbsp; MANDEEP KUMAR</span><span class="badge">Synthetic data · USD</span></div>
+<h1>Diabetes device revenue cycle</h1><div class="tabs"><button id="first" aria-pressed="true">Order to cash</button><button id="second" aria-pressed="false">Denial prediction</button></div></div></header>
+<main>
+<section id="cash">
+<div class="row"><b>Balances on 29 Dec 2026</b><div class="filters">
+<label>Payer <select id="payer"><option value="">All payers</option></select></label>
+<label>Device <select id="device"><option value="">All devices</option></select></label><button id="reset">Reset</button></div></div>
+<div id="cashcards" class="cards"></div><div class="grid">
+<div class="panel"><h2>Open balance by age</h2><p class="muted">Days since first submission</p><div id="aging"></div></div>
+<div class="panel"><h2>First-pass denials by payer</h2><p class="muted">Denied claims as a share of decisions · scale 0–20%</p><div id="payers"></div></div>
+</div>
+<div id="note" class="note"></div>
+<div class="panel"><div class="row"><h2>Follow-up queue</h2><button id="download">Export CSV</button></div>
+<p class="muted">Open for more than 60 days · highest balance first, then oldest</p><div class="scroll"><table>
+<thead><tr><th>Order</th><th>Payer</th><th>Device</th><th class="num">Days</th><th class="num">Balance</th><th>Next action</th></tr></thead>
+<tbody id="rows"></tbody></table></div><div class="row" style="margin-top:16px"><small id="count"></small><div><button id="prev">Previous</button> <button id="next">Next</button></div></div></div>
+</section>
+<section id="model" hidden>
+<div class="row"><b>Held-out claims · Aug–Oct 2026</b><label>Review capacity <input id="capacity" type="range" min="5" max="30" step="5" value="10"> <output id="pct">10%</output></label></div>
+<div id="modelcards" class="cards"></div><div class="note" id="finding"></div>
+<div class="grid"><div class="panel"><h2>Denials found at equal capacity</h2><p class="muted">Identified denials out of all test denials</p><div id="comparison"></div><small>Rules rank claims by the number of documentation, authorization and coverage flags. Random selection shows the expected count.</small></div>
+<div class="panel"><h2>How the test works</h2><p id="method"></p><small>All six inputs are available before the first decision. The model never sees payments, claim age or later decisions as inputs.</small></div></div>
+<div class="panel"><h2>Capacity trade-offs</h2><p class="muted">One ranking across the full test period. The review budget rounds down to whole claims.</p>
+<div class="scroll"><table><thead><tr><th>Capacity</th><th>Reviewed</th><th>Model hits</th><th>Rule hits</th><th>Precision</th><th>Recall</th><th>Lift vs random</th></tr></thead><tbody id="trade"></tbody></table></div></div>
+</section>
+<footer>Portfolio simulation · All payers and transactions are fictional. Results describe this simulation only. No patient or company data.</footer>
+</main>
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id), num=n=>n.toLocaleString('en-US'), usd=c=>'$'+num(Math.round(c/100)), percent=n=>(100*n).toFixed(1)+'%';
+const cards=arr=>arr.map(([a,b,c])=>'<div class="card"><small>'+a+'</small><b>'+b+'</b><small>'+c+'</small></div>').join('');
+const bar=(label,n,max,value,color)=>'<div class="bar"><span>'+label+'</span><div class="track"><div class="fill" style="width:'+Math.min(100,100*n/(max||1))+'%;background:'+color+'"></div></div><strong>'+value+'</strong></div>';
+for(const [id,key] of [['payer','p'],['device','d']])for(const name of new Set(data.cells.map(x=>x[key])))$(id).add(new Option(name,name));
+let page=0,queue=[];
+function table(){
+ const start=page*8;
+ $('rows').innerHTML=queue.slice(start,start+8).map(([id,p,d,age,c,task])=>'<tr><td>#'+id+'</td><td>'+p+'</td><td>'+d+'</td><td class="num">'+age+'</td><td class="num">'+usd(c)+'</td><td>'+task+'</td></tr>').join('');
+ $('count').textContent=(queue.length?num(start+1):0)+'–'+num(Math.min(start+8,queue.length))+' of '+num(queue.length);
+ $('prev').disabled=page===0;$('next').disabled=start+8>=queue.length;
+}
+function refresh(){
+ const matches=(p,d)=>(!$('payer').value||p===$('payer').value)&&(!$('device').value||d===$('device').value);
+ const cells=data.cells.filter(x=>matches(x.p,x.d));
+ const sum=(key,arr=cells)=>arr.reduce((a,x)=>a+x[key],0);
+ queue=data.queue.filter(x=>matches(x[1],x[2]));page=0;table();
+ const past=queue.reduce((a,x)=>a+x[4],0);
+ $('cashcards').innerHTML=cards([['Open balance',usd(sum('open')),num(sum('n'))+' orders in scope'],['Cash received',usd(sum('c')),percent(sum('c')/sum('b'))+' of billed amount'],['Open over 60 days',usd(past),num(queue.length)+' orders to review'],['First-pass denial rate',percent(sum('denied')/sum('known')),num(sum('denied'))+' of '+num(sum('known'))+' decisions']]);
+ const ages=['0-30','31-60','61-90','91+'].map(a=>[a,cells.reduce((v,x)=>v+(x.ages[a]||0),0)]);
+ $('aging').innerHTML=ages.map(([a,v],i)=>bar(a+' days',v,Math.max(...ages.map(x=>x[1])),usd(v),i<2?'#178477':'#c2662d')).join('');
+ $('payers').innerHTML=[...new Set(cells.map(x=>x.p))].map(p=>{let g=cells.filter(x=>x.p===p),v=sum('denied',g)/sum('known',g);return bar(p,v,.2,percent(v),'#3f759c')}).join('');
+ const den=queue.filter(x=>x[5]==='Review denial');
+ $('note').textContent=num(den.length)+' of '+num(queue.length)+' overdue orders have a first-pass denial and no payment. Review these claims for '+usd(den.reduce((s,x)=>s+x[4],0))+' in open balances. Amounts are rounded to the nearest dollar.';
+}
+$('download').onclick=()=>{
+ const csv=['order_id,payer,product,age_days,open_cents,next_action',...queue.map(row=>row.join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='follow_up.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+};
+$('payer').onchange=$('device').onchange=refresh;
+$('reset').onclick=()=>{$('payer').value=$('device').value='';refresh()};
+$('prev').onclick=()=>{page--;table()};$('next').onclick=()=>{page++;table()};
+function model(){
+ const m=data.model,r=m.capacity.find(x=>x.pct===+$('capacity').value);
+ $('pct').textContent=r.pct+'%';
+ $('modelcards').innerHTML=cards([['Denials identified',r.found+' / '+m.positives,percent(r.recall)+' recall'],['Claims reviewed',num(r.review),num(m.test)+' test claims'],['Precision',percent(r.precision),r.lift.toFixed(2)+'× random yield'],['ROC AUC',m.auc.toFixed(3),'95% CI '+m.ci.map(x=>x.toFixed(3)).join('–')]]);
+ $('finding').textContent='At this capacity the model finds '+(r.found-r.rule)+' more denials than the rule. It also flags '+(r.review-r.found)+' non-denials and misses '+(m.positives-r.found)+' denials. This measures identification only, not prevention.';
+ $('comparison').innerHTML=[['Model',r.found,'#178477'],['Rule',r.rule,'#3f759c'],['Random',r.review*m.prevalence,'#8c9eaa']].map(([a,n,c])=>bar(a,n,m.positives,(a==='Random'?n.toFixed(1):n)+' / '+m.positives,c)).join('');
+ $('method').textContent='Logistic regression trained on '+num(m.training)+' claims submitted through June 2026. July was excluded to allow decisions to arrive. In the later test period, '+percent(m.prevalence)+' of claims were denied. Average precision was '+m.ap.toFixed(3)+'.';
+ $('trade').innerHTML=m.capacity.map(x=>'<tr class="'+(x===r?'selected':'')+'">'+[x.pct+'%',x.review,x.found,x.rule,percent(x.precision),percent(x.recall),x.lift.toFixed(2)+'×'].map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('');
+}
+$('capacity').oninput=model;
+function show(first){$('cash').hidden=!first;$('model').hidden=first;$('first').setAttribute('aria-pressed',first);$('second').setAttribute('aria-pressed',!first)}
+$('first').onclick=()=>show(true);$('second').onclick=()=>show(false);refresh();model();
+</script></html>

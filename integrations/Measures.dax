@@ -1,0 +1,18 @@
+// Create each measure separately in the Ledger table.
+Billed USD = DIVIDE(SUM(Ledger[billed_cents]), 100)
+
+Cash USD = DIVIDE(SUM(Ledger[cash_cents]), 100)
+
+Open USD = DIVIDE(SUM(Ledger[open_cents]), 100)
+
+Reconciliation Gap USD = [Billed USD] - [Cash USD] - [Open USD]
+
+Decisions = COUNT(Ledger[denied])
+
+First Pass Denial Rate = DIVIDE(SUM(Ledger[denied]), [Decisions])
+
+Over 60 USD = CALCULATE([Open USD], KEEPFILTERS(Ledger[age_days] > 60))
+
+Follow Up Orders = CALCULATE(COUNTROWS(Ledger), KEEPFILTERS(Ledger[age_days] > 60), KEEPFILTERS(Ledger[open_cents] > 0))
+
+Cash Share = DIVIDE([Cash USD], [Billed USD])

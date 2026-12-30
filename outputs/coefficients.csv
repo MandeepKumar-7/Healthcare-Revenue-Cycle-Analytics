@@ -1,0 +1,12 @@
+feature,coefficient
+flags__doc_gap,2.142067089606583
+flags__auth_gap,1.9214792451134366
+flags__coverage_flag,1.5311093362774273
+flags__first_order,0.45383935993588315
+groups__payer_Cedar,-0.2779348366936385
+groups__product_Pump,-0.37046369574182103
+groups__payer_Birch,-0.450704399614178
+groups__payer_Delta,-0.6172445252723671
+groups__payer_Atlas,-0.6402443404362866
+groups__product_Infusion set,-0.7850727638055615
+groups__product_Sensor kit,-0.8305916424690795

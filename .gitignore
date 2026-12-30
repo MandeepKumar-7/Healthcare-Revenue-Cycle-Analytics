@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+*.sqlite
+.DS_Store
+.ruff_cache/
+.pytest_cache/
+.env
+.env.*
+# Regenerate the row-level extracts locally with python run.py
+outputs/orders.csv
+outputs/claims.csv
+outputs/payments.csv
+outputs/ledger.csv
+outputs/test_scores.csv
+outputs/follow_up.csv
